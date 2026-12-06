@@ -1,3 +1,7 @@
+/* ==========================================================================
+   FONTS
+   ========================================================================== */
+
 @font-face {
   font-family: 'Centaur';
   src: url('/centaur.woff2') format('woff2');
@@ -5,25 +9,81 @@
   font-display: swap;
 }
 
+
+/* ==========================================================================
+   THEME — edit these to restyle the whole site
+   ========================================================================== */
+
+:root {
+  --font-body: "Centaur Bold", "Centaur", "CoelacanthBold", serif;
+  --font-size: 17px;
+  --line-height: 1.5;
+
+  --ink: #17130e;
+  --paper: #ece9e2;                              /* page colour right of the painting */
+  --card: rgba(252, 250, 245, 0.95);             /* mobile island colour */
+  --card-border: rgba(50, 40, 28, 0.12);
+  --card-shadow: 0 1px 2px rgba(30, 22, 14, 0.10),
+                 0 12px 28px -20px rgba(30, 22, 14, 0.8);
+
+  --wallpaper: url("wallpaper.jpg");
+  /* Rail width follows the painting's 984 × 2071 aspect ratio at full height,
+     but never takes more than 30% of the window. */
+  --rail: max(240px, min(30vw, 47.5vh));
+  --rail: max(240px, min(30vw, 47.5svh));
+
+  --measure: 44rem;        /* text column width on desktop */
+  --gutter: clamp(16px, 1.6vw, 32px);
+  --island-gap: 1rem;      /* space between mobile paragraphs */
+  --title-gap: 4rem;       /* space between page title and the rest */
+  --card-pad: 1rem 1.1rem;
+}
+
+
+/* ==========================================================================
+   BASE
+   ========================================================================== */
+
 *, *::before, *::after {
   box-sizing: border-box;
 }
 
 body {
   margin: 0;
-  padding: 48px 24px 64px;
-  background: #ffffff;
-  color: #000000;
-  font-family: "Centaur Bold", "Centaur", "CoelacanthBold", serif;
+  min-height: 100svh;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
   font-weight: bold;
-  font-size: 17px;
+  font-size: var(--font-size);
+  line-height: var(--line-height);
+  -webkit-text-size-adjust: 100%;
+}
 
+/* The painting. Fixed, so it remains still while the page scrolls. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: var(--rail);
+  background: var(--wallpaper) center / cover no-repeat;
+  z-index: 0;
+  pointer-events: none;
 }
 
 main {
-  max-width: 600px;
-  margin: 0 auto;
+  position: relative;
+  z-index: 1;
+  max-width: var(--measure);
+  margin-left: calc(var(--rail) + var(--gutter));
+  margin-right: var(--gutter);
+  padding: clamp(2rem, 6vh, 4.5rem) 0 clamp(3rem, 8vh, 6rem);
 }
+
+
+/* ==========================================================================
+   LINKS
+   ========================================================================== */
 
 ::selection {
   background-color: #333333;
@@ -45,6 +105,7 @@ a {
 
   padding: 0 3px;
   transition: background-color 60ms steps(2), color 60ms steps(2);
+  -webkit-tap-highlight-color: transparent;
 }
 
 a:hover,
@@ -60,6 +121,9 @@ a:focus-visible {
 }
 
 
+/* ==========================================================================
+   TYPE & ARTICLE RHYTHM
+   ========================================================================== */
 
 p, h1, h2, ul, blockquote {
   margin: 0;
@@ -68,29 +132,33 @@ p, h1, h2, ul, blockquote {
   font-weight: inherit;
 }
 
-.top {
-  margin-bottom: 48px;
+.top,
+main > p:first-child {
+  margin-bottom: var(--title-gap);
+}
+
+/* The old line break after the homepage head is now spacing instead. */
+main > br {
+  display: none;
 }
 
 .entry-list {
   list-style: none;
-  margin-bottom: 48px;
+  margin-bottom: 3rem;
 }
 
-article p + p,
-article p + blockquote,
-article blockquote + p,
-article h2 + p {
-  margin-top: 1.25em;
-}
+@media (min-width: 781px) {
+  article p + p,
+  article p + blockquote,
+  article blockquote + p,
+  article h2 + p {
+    margin-top: 1.25em;
+  }
 
-article h2 {
-  margin-top: 2.25em;
+  article h2 {
+    margin-top: 2.25em;
+  }
 }
-
-/* article p a {
-  text-decoration: underline;
-} */
 
 .quote {
   display: flex;
@@ -113,4 +181,47 @@ article h2 {
   margin: auto 0;
   writing-mode: vertical-rl;
   transform: rotate(180deg);
+}
+
+
+/* ==========================================================================
+   MOBILE — the painting stays fixed; every block becomes an island
+   ========================================================================== */
+
+@media (max-width: 780px) {
+  :root {
+    --title-gap: 2.5rem;
+  }
+
+  body::before {
+    inset: 0;
+    width: auto;
+    background: var(--wallpaper) center / cover no-repeat;
+  }
+
+  main {
+    max-width: 42rem;
+    margin: 0 auto;
+    padding: 0.875rem 0.875rem 3rem;
+  }
+
+  /* One paper island per top-level block. */
+  main > p,
+  article > *,
+  .entry-list > li {
+    margin: 0;
+    padding: var(--card-pad);
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 3px;
+    box-shadow: var(--card-shadow);
+  }
+
+  article,
+  .entry-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--island-gap);
+  }
+
 }
